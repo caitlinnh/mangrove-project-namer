@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mangrove — Project Name Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2ED;
+    --surface: #FDFCFA;
+    --border: #DDD9D1;
+    --text: #1A1814;
+    --muted: #7A776F;
+    --accent: #2D5A3D;
+    --accent-light: #E8F0EB;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 2.5rem 2.5rem;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .header { margin-bottom: 2rem; }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .field-group { margin-bottom: 1.25rem; }
+
+  .field-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .label-hint {
+    font-size: 11px;
+    color: #C5C1B9;
+    font-style: italic;
+    transition: all 0.2s;
+  }
+
+  .label-hint.active {
+    color: var(--accent);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  select, input[type="text"] {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A776F' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  select:focus, input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: #B8B4AC; }
+
+  .add-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .add-row input { flex: 1; }
+
+  .btn-add {
+    flex-shrink: 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover { background: #d4e5da; }
+
+  .cat-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 4px;
+  }
+
+  .cat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 8px 4px 10px;
+    border-radius: 100px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .cat-tag.system {
+    background: var(--accent-light);
+    border-color: transparent;
+    color: var(--accent);
+  }
+
+  .cat-tag.client-type {
+    background: #EEF3FB;
+    border-color: transparent;
+    color: #2B4A8A;
+  }
+
+  .cat-remove {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.1);
+    color: inherit;
+    font-size: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    transition: background 0.1s;
+  }
+
+  .cat-remove:hover { background: rgba(0,0,0,0.2); }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 1.5rem 0;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+
+  .divider-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .output-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .output-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .output-string {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    word-break: break-all;
+    min-height: 24px;
+  }
+
+  .output-string.empty { color: #C5C1B9; font-weight: 400; }
+
+  .actions { display: flex; gap: 8px; }
+
+  .btn {
+    flex: 1;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid var(--border);
+  }
+
+  .btn-copy {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .btn-copy:hover { background: #234832; border-color: #234832; }
+  .btn-copy.copied { background: #1a3625; }
+
+  .btn-reset {
+    background: transparent;
+    color: var(--muted);
+    flex: 0 0 auto;
+    padding: 10px 20px;
+  }
+
+  .btn-reset:hover { background: var(--bg); color: var(--text); }
+
+  .sep { height: 1px; background: var(--border); margin: 1.75rem 0 1.5rem; }
+
+  .manage-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <p class="eyebrow">Mangrove</p>
+    <h1>Project name generator</h1>
+  </div>
+
+  <div class="field-group">
+    <div class="field-header">
+      <label for="category">Category</label>
+    </div>
+    <select id="category" onchange="handleCategoryChange()">
+      <option value="">— select —</option>
+    </select>
+  </div>
+
+  <div class="field-group">
+    <div class="field-header">
+      <label for="descriptor" id="descriptor-label">Descriptor</label>
+      <span class="label-hint" id="descriptor-hint"></span>
+    </div>
+    <input type="text" id="descriptor" placeholder="e.g. Weekly sync, SFMC to Braze Migration" oninput="generate()" />
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-label">Output</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="output-block">
+    <p class="output-label">Generated name</p>
+    <p class="output-string empty" id="output">Fill in the fields above</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-copy" id="copy-btn" onclick="copyToClipboard()">Copy</button>
+    <button class="btn btn-reset" onclick="resetForm()">Reset</button>
+  </div>
+
+  <div class="sep"></div>
+
+  <p class="manage-label">Manage categories</p>
+  <div class="cat-list" id="cat-list"></div>
+  <div class="add-row">
+    <input type="text" id="new-cat" placeholder="Add a new category…" onkeydown="if(event.key==='Enter') addCategory()" />
+    <button class="btn-add" onclick="addCategory()">+ Add</button>
+  </div>
+</div>
+
+<script>
+  const SYSTEM = ['Client Project', 'Internal', 'Mangrove Accelerator'];
+  let categories = [];
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem('mg_categories_v2');
+      categories = saved ? JSON.parse(saved) : [...SYSTEM];
+    } catch(e) {
+      categories = [...SYSTEM];
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem('mg_categories_v2', JSON.stringify(categories)); } catch(e) {}
+  }
+
+  function isSystem(cat) { return SYSTEM.includes(cat); }
+  function isClientType(cat) { return cat === 'Client Project'; }
+
+  function renderCategoryList() {
+    const list = document.getElementById('cat-list');
+    list.innerHTML = '';
+    categories.forEach(cat => {
+      const tag = document.createElement('span');
+      tag.className = 'cat-tag' + (isClientType(cat) ? ' client-type' : isSystem(cat) ? ' system' : '');
+      tag.appendChild(document.createTextNode(cat));
+      if (!isSystem(cat)) {
+        const btn = document.createElement('button');
+        btn.className = 'cat-remove';
+        btn.title = 'Remove ' + cat;
+        btn.textContent = '✕';
+        btn.onclick = () => removeCategory(cat);
+        tag.appendChild(btn);
+      }
+      list.appendChild(tag);
+    });
+  }
+
+  function renderCategorySelect() {
+    const sel = document.getElementById('category');
+    const current = sel.value;
+    sel.innerHTML = '<option value="">— select —</option>';
+    categories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      sel.appendChild(opt);
+    });
+    if (current && categories.includes(current)) sel.value = current;
+    else if (current && !categories.includes(current)) {
+      sel.value = '';
+      handleCategoryChange();
+    }
+  }
+
+  function addCategory() {
+    const input = document.getElementById('new-cat');
+    const raw = input.value.trim();
+    if (!raw) return;
+    const val = raw.charAt(0).toUpperCase() + raw.slice(1);
+    if (categories.map(c => c.toLowerCase()).includes(val.toLowerCase())) {
+      input.value = '';
+      return;
+    }
+    categories.push(val);
+    saveState();
+    input.value = '';
+    renderCategoryList();
+    renderCategorySelect();
+  }
+
+  function removeCategory(cat) {
+    categories = categories.filter(c => c !== cat);
+    saveState();
+    renderCategoryList();
+    renderCategorySelect();
+    generate();
+  }
+
+  function handleCategoryChange() {
+    const sel = document.getElementById('category').value;
+    const lbl = document.getElementById('descriptor-label');
+    const hint = document.getElementById('descriptor-hint');
+    const inp = document.getElementById('descriptor');
+
+    if (isClientType(sel)) {
+      lbl.textContent = 'Client name';
+      hint.textContent = 'this becomes the project name';
+      hint.classList.add('active');
+      inp.placeholder = 'e.g. Limina, Acme, Telstra…';
+    } else {
+      lbl.textContent = 'Descriptor';
+      hint.textContent = '';
+      hint.classList.remove('active');
+      inp.placeholder = 'e.g. Weekly sync, SFMC to Braze Migration';
+    }
+    generate();
+  }
+
+  function toTitleCase(str) {
+    const smalls = ['a','an','the','and','but','or','for','nor','on','at','to','by','in','of','up','as','is'];
+    return str.trim().split(/\s+/).map((word, i) => {
+      if (i !== 0 && smalls.includes(word.toLowerCase())) return word.toLowerCase();
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }).join(' ');
+  }
+
+  function generate() {
+    const sel = document.getElementById('category').value;
+    const descriptor = document.getElementById('descriptor').value.trim();
+    const output = document.getElementById('output');
+
+    if (!sel && !descriptor) {
+      output.textContent = 'Fill in the fields above';
+      output.classList.add('empty');
+      return;
+    }
+
+    let result;
+    if (isClientType(sel)) {
+      // "Client Project" → output is "Client Project - <client name>"
+      result = descriptor ? 'Client Project - ' + toTitleCase(descriptor) : 'Client Project';
+    } else {
+      const parts = [];
+      if (sel) parts.push(toTitleCase(sel));
+      if (descriptor) parts.push(toTitleCase(descriptor));
+      result = parts.length === 2 ? parts[0] + ' - ' + parts[1] : parts[0];
+    }
+
+    output.textContent = result;
+    output.classList.remove('empty');
+  }
+
+  function copyToClipboard() {
+    const output = document.getElementById('output');
+    if (output.classList.contains('empty')) return;
+    navigator.clipboard.writeText(output.textContent).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+    });
+  }
+
+  function resetForm() {
+    document.getElementById('category').value = '';
+    document.getElementById('descriptor').value = '';
+    document.getElementById('descriptor-label').textContent = 'Descriptor';
+    document.getElementById('descriptor-hint').textContent = '';
+    document.getElementById('descriptor-hint').classList.remove('active');
+    document.getElementById('descriptor').placeholder = 'e.g. Weekly sync, SFMC to Braze Migration';
+    const output = document.getElementById('output');
+    output.textContent = 'Fill in the fields above';
+    output.classList.add('empty');
+  }
+
+  loadState();
+  renderCategoryList();
+  renderCategorySelect();
+</script>
+</body>
+</html>
